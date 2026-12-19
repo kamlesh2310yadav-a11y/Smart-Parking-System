@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Booking History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>My Booking History</h1>
+</header>
+
+<div class="history-container">
+
+    <a href="{{ url_for('home') }}">Back to Dashboard</a>
+
+    {% if history %}
+    <table>
+        <tr>
+            <th>Slot</th>
+            <th>Action</th>
+            <th>Date & Time</th>
+        </tr>
+
+        {% for item in history %}
+        <tr>
+            <td>Slot {{ item["slot_id"] }}</td>
+            <td>{{ item["action"] }}</td>
+            <td>{{ item["booking_time"] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% else %}
+    <p>No booking history yet.</p>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

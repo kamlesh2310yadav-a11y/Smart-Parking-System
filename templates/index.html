@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Parking System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>🚗 Smart Parking System</h1>
+    <div class="user-info">
+   <h3>Welcome, {{ username }}!</h3>
+
+    <a href="{{ url_for('logout') }}">
+        <button>Logout</button>
+        <a href="{{ url_for('booking_history') }}">
+    <button>Booking History</button>
+</a>
+    </a>
+</div>
+    <p>Find Your Perfect Parking Spot</p>
+</header>
+
+<section class="hero">
+    <h2>Welcome to Smart Parking</h2>
+    <p>Find available parking slots easily!</p>
+</section>
+
+<section class="parking">
+
+    <div class="card">
+        <h2>{{ total }}</h2>
+        <p>Total Slots</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ available }}</h2>
+        <p>Available Slots</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ occupied }}</h2>
+        <p>Occupied Slots</p>
+    </div>
+
+</section>
+
+<h2 class="slot-heading">Parking Slot Availability</h2>
+
+<section class="slots">
+
+    {% for slot in slots %}
+
+<div class="slot {{ slot.status.lower() }}">
+
+    <h3>Slot {{ slot.id }}</h3>
+
+    <p>{{ slot.status }}</p>
+
+    <a href="{{ url_for('book_slot', slot_id=slot.id) }}">
+        {% if slot.status == "Available" %}
+            <button>Book Now</button>
+        {% else %}
+            <button>Release Slot</button>
+        {% endif %}
+    </a>
+
+</div>
+
+{% endfor %}
+</section>
+
+</body>
+</html>

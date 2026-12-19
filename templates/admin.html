@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>Smart Parking - Admin Dashboard</h1>
+</header>
+
+<div class="history-container">
+<div class="dashboard-cards">
+    <div class="dashboard-cards">
+
+    <div class="card">
+        <h2>Total Slots</h2>
+        <h1>{{ total_slots }}</h1>
+    </div>
+
+    <div class="card">
+        <h2>Available Slots</h2>
+        <h1>{{ available_slots }}</h1>
+    </div>
+
+    <div class="card">
+        <h2>Occupied Slots</h2>
+        <h1>{{ occupied_slots }}</h1>
+    </div>
+
+    <div class="card">
+        <h2>Occupancy</h2>
+        <h1>{{ occupancy }}%</h1>
+    </div>
+
+</div>
+
+    <div class="card">
+        <h2>Total Users</h2>
+        <h1>{{ total_users }}</h1>
+    </div>
+
+    <div class="card">
+        <h2>Total Bookings</h2>
+        <h1>{{ total_bookings }}</h1>
+    </div>
+
+</div>
+<div class="chart-container">
+    <h2>Parking Availability Chart</h2>
+    <canvas id="parkingChart"></canvas>
+</div>
+    <h2>Registered Users</h2>
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Mobile</th>
+            <th>Role</th>
+            <th>Action</th>
+        </tr>
+
+        {% for user in users %}
+        <tr>
+            <td>{{ user["id"] }}</td>
+            <td>{{ user["name"] }}</td>
+            <td>{{ user["email"] }}</td>
+            <td>{{ user["mobile"] }}</td>
+            <td>{{ user["role"] }}</td>
+            <td>
+    {% if user["role"] != "admin" %}
+    <a href="{{ url_for('delete_user', user_id=user['id']) }}"
+       onclick="return confirm('Are you sure you want to delete this user?')">
+        <button>Delete</button>
+    </a>
+    {% else %}
+        Admin
+    {% endif %}
+</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+
+    <h2>Parking Slots</h2>
+
+    <table>
+        <tr>
+            <th>Slot ID</th>
+            <th>Status</th>
+            <th>Manage</th>
+        </tr>
+
+        {% for slot in slots %}
+        <tr>
+            <td>{{ slot["id"] }}</td>
+            <td>{{ slot["status"] }}</td>
+            <td>
+    <a href="{{ url_for('update_slot', slot_id=slot['id'], status='Available') }}">
+        <button>Available</button>
+    </a>
+
+    <a href="{{ url_for('update_slot', slot_id=slot['id'], status='Occupied') }}">
+        <button>Occupied</button>
+    </a>
+</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+
+    <h2>All Booking History</h2>
+
+    <table>
+        <tr>
+            <th>User Name</th>
+            <th>Slot</th>
+            <th>Action</th>
+            <th>Date & Time</th>
+        </tr>
+
+        {% for item in history %}
+        <tr>
+            <td>{{ item["name"] }}</td>
+            <td>Slot {{ item["slot_id"] }}</td>
+            <td>{{ item["action"] }}</td>
+            <td>{{ item["booking_time"] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <a href="{{ url_for('home') }}">Back to Dashboard</a>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const ctx = document.getElementById('parkingChart');
+
+new Chart(ctx, {
+    type: 'pie',
+    data: {
+        labels: ['Available Slots', 'Occupied Slots'],
+        datasets: [{
+            data: [
+                {{ available_slots }},
+                {{ occupied_slots }}
+            ],
+            backgroundColor: ['#28a745', '#dc3545']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>
