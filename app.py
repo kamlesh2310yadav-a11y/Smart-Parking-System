@@ -108,23 +108,24 @@ def register():
 
         name = request.form["name"]
         email = request.form["email"]
-        mobile = request.form["mobile"]
-        password = request.form["password"]
-        confirm_password = request.form["confirm_password"]
-
-        if password != confirm_password:
-            flash("Passwords do not match!")
-            return redirect(url_for("register"))
-
-        hashed_password = generate_password_hash(password)
         admin_email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
 
     if email.strip().lower() == admin_email:
      role = "admin"
     else:
      role = "user"
-     conn = get_db()
-     try:
+    mobile = request.form["mobile"]
+    password = request.form["password"]
+    confirm_password = request.form["confirm_password"]
+
+    if password != confirm_password:
+            flash("Passwords do not match!")
+            return redirect(url_for("register"))
+
+    hashed_password = generate_password_hash(password)
+        
+    conn = get_db()
+    try:
             conn.execute(
                 """INSERT INTO users
                 (name, email, mobile, password, role)
@@ -135,13 +136,13 @@ def register():
             conn.commit()
             flash("Registration Successful! Please Login.")
 
-     except sqlite3.IntegrityError:
+    except sqlite3.IntegrityError:
             flash("Email already registered!")
 
-     finally:
+    finally:
             conn.close()
 
-     return redirect(url_for("login"))
+    return redirect(url_for("login"))
 
     return render_template("register.html")
 
