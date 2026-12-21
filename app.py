@@ -2,7 +2,7 @@ import sqlite3
 from flask import Flask, render_template, redirect, url_for
 from flask import session, request, flash
 from werkzeug.security import generate_password_hash, check_password_hash
-
+import os
 app = Flask(__name__)
 app.secret_key = "smart_parking_secret_key"
 
@@ -117,11 +117,14 @@ def register():
             return redirect(url_for("register"))
 
         hashed_password = generate_password_hash(password)
-        role = "user"
+        admin_email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
 
-        conn = get_db()
-
-        try:
+    if email.strip().lower() == admin_email:
+     role = "admin"
+    else:
+     role = "user"
+     conn = get_db()
+     try:
             conn.execute(
                 """INSERT INTO users
                 (name, email, mobile, password, role)
@@ -132,13 +135,13 @@ def register():
             conn.commit()
             flash("Registration Successful! Please Login.")
 
-        except sqlite3.IntegrityError:
+     except sqlite3.IntegrityError:
             flash("Email already registered!")
 
-        finally:
+     finally:
             conn.close()
 
-        return redirect(url_for("login"))
+     return redirect(url_for("login"))
 
     return render_template("register.html")
 
